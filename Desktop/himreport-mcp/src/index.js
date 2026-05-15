@@ -97,11 +97,20 @@ async function getOrCreateTransport(req) {
 }
 
 app.post("/mcp", async (req, res) => {
+  const sid = req.headers["mcp-session-id"];
+  const method = req.body?.method;
+  console.log(`[POST /mcp] method=${method} sid=${sid || "none"} sessions=${sessions.size}`);
+
   try {
+    // 세션이 있는데 서버에 없으면 (재배포 후 만료) → 404로 재초기화 유도
+    if (sid && !sessions.has(sid) && method !== "initialize") {
+      console.log("[POST /mcp] session expired, returning 404");
+      return res.status(404).json({ error: "Session expired. Re-initialize." });
+    }
     const t = await getOrCreateTransport(req);
     await t.handleRequest(req, res, req.body);
   } catch (err) {
-    console.error(err);
+    console.error("[POST /mcp] error:", err.message);
     if (!res.headersSent) res.status(500).json({ error: err.message });
   }
 });
