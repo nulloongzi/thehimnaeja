@@ -82,7 +82,7 @@ function testGuardedSend_(originalTo, subject, body, options) {
 
 function appendDailyReportToTestQueue_(bodyJson) {
   // ★ 힘클로드-일반클로드화 환경 스프레드시트 ID (SHEETS_ID 와 동일)
-  var TEST_SHEET_ID = '1Wi6D8OBSaTXBJhKYYvN52a9Fm3vKJxM1ldV3-Xgy21I';
+  var TEST_SHEET_ID = '14bAtpwn7FOER8lAd0bKFWqn8wWv5jlGOLqadRmRh6nA';
   var structured;
   try { structured = JSON.parse(bodyJson); }
   catch(e) { Logger.log('[TEST QUEUE] body JSON 파싱 실패 — skip'); return; }
@@ -117,7 +117,7 @@ function appendDailyReportToTestQueue_(bodyJson) {
 function syncFromProd() {
   var PROD_ID = '1FUsy2EzmlahpbND9IBYhr2CS0c0I5mitp-R8xLVFURY';
   // ★ 힘클로드-일반클로드화 환경 스프레드시트 ID
-  var TEST_ID = '1Wi6D8OBSaTXBJhKYYvN52a9Fm3vKJxM1ldV3-Xgy21I';
+  var TEST_ID = '14bAtpwn7FOER8lAd0bKFWqn8wWv5jlGOLqadRmRh6nA';
 
   var prodSS = SpreadsheetApp.openById(PROD_ID);
   var testSS = SpreadsheetApp.openById(TEST_ID);
@@ -353,7 +353,7 @@ function bootstrapTestEnv() {
 // =====================================================================
 function findOversizedCells() {
   // ★ 힘클로드-일반클로드화 환경 스프레드시트 ID
-  var TEST_ID = '1Wi6D8OBSaTXBJhKYYvN52a9Fm3vKJxM1ldV3-Xgy21I';
+  var TEST_ID = '14bAtpwn7FOER8lAd0bKFWqn8wWv5jlGOLqadRmRh6nA';
   var PROD_ID = '1FUsy2EzmlahpbND9IBYhr2CS0c0I5mitp-R8xLVFURY';
   var THRESHOLD = 45000;
 

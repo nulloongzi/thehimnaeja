@@ -4,7 +4,7 @@
 // 흐름: 큐 시트 취합 → Claude API 1회 호출 → JSON 저장 → 개인별 HTML 첨부 발송
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-var SHEETS_ID      = '1FUsy2EzmlahpbND9IBYhr2CS0c0I5mitp-R8xLVFURY';
+var SHEETS_ID      = '14bAtpwn7FOER8lAd0bKFWqn8wWv5jlGOLqadRmRh6nA';
 var PROJECT_MASTER_SHEET_ID = '1dxkEfxkaCDbaoY81w8hxll37hme1MSs_5-tv3E_gW2s'; // 프로젝트 목록 (prod)
 
 // 진단용 — 스프레드시트 접근 상태 확인

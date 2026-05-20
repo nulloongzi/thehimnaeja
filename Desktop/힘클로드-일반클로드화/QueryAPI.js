@@ -10,7 +10,7 @@
 //     CLAUDE_KEY                      (기존)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-var QUERY_SHEETS_ID = '1FUsy2EzmlahpbND9IBYhr2CS0c0I5mitp-R8xLVFURY';
+var QUERY_SHEETS_ID = '14bAtpwn7FOER8lAd0bKFWqn8wWv5jlGOLqadRmRh6nA';
 var QUERY_LOG_SHEET = '조회로그';
 var QUERY_BRIEFING_FOLDERS = {
   L1: '1bI19fyXf69CLr3EbmfyITqOkx0V3tfga',

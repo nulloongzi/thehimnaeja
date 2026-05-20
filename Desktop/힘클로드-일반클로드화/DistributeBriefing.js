@@ -8,7 +8,7 @@
 
 // ── 설정값 ──────────────────────────────────
 var CONFIG = {
-  SHEET_ID:   '1FUsy2EzmlahpbND9IBYhr2CS0c0I5mitp-R8xLVFURY',
+  SHEET_ID:   '14bAtpwn7FOER8lAd0bKFWqn8wWv5jlGOLqadRmRh6nA',
   SHEET_NAME: '직원등급',       // 시트 탭 이름 (없으면 첫 번째 시트)
   FROM_NAME:  '더힘이앤씨 AI 힘쎄오',
   REPLY_TO:   'taesilkim2@gmail.com',  // 김태실 실장
