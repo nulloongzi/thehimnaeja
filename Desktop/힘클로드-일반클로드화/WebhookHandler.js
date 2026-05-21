@@ -33,7 +33,9 @@ function doPost(e) {
         return jsonRes({ok: false, message: 'sync_remember 오류: ' + err.message});
       }
     }
-    if (action === 'get_context') return handleGetContext_(data);
+    if (action === 'get_context')  return handleGetContext_(data);
+    if (action === 'get_personal') return handleGetPersonal_(data);
+    if (action === 'remember')     return handlePersonalRemember_(data);
     return jsonRes({ok: false, message: 'unknown action: ' + action});
   } catch(err) {
     return jsonRes({ok: false, message: '오류: ' + err.toString()});

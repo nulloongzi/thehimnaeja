@@ -5,7 +5,7 @@ import { z } from "zod";
 import { randomUUID } from "node:crypto";
 
 const APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbwDZq_LGYROGSGmhHJ-hbGhqNsFXlZZcNymVTdnvbsopjgcHb8sxJDd8SGIgURTZsP3/exec";
+  "https://script.google.com/macros/s/AKfycbzx_XoLQe20itwW-Qu2NDEksk1nIfx8sniU0tFUsKG0aQUhNZBMzuT2TQ2D3ipi-ooU/exec";
 const TOKEN = "thehim2026";
 
 async function callAppsScript(payload) {
@@ -36,6 +36,32 @@ function buildServer() {
     { email: z.string().describe("직원 이메일") },
     async ({ email }) => {
       const data = await callAppsScript({ token: TOKEN, action: "get_context", email });
+      return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+    }
+  );
+
+  server.tool(
+    "get_personal",
+    "개인 사전 조회 — 사용자(email)별 별칭·인물·메모·일정 누적본. 응답: { ok, personal: { alias[], person[], memo[], schedule[], other[] } }. 보고 모드 진입 시 1회 호출 권장.",
+    { email: z.string().describe("직원 이메일") },
+    async ({ email }) => {
+      const data = await callAppsScript({ token: TOKEN, action: "get_personal", email });
+      return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+    }
+  );
+
+  server.tool(
+    "remember",
+    "개인 사전에 항목 저장. 같은 (email, category, key) 있으면 값 업데이트, 완전 동일하면 스킵.",
+    {
+      email:    z.string().describe("직원 이메일"),
+      category: z.enum(["alias", "person", "memo", "schedule"]).describe("alias=프로젝트 별칭, person=인물 정보, memo=프로젝트 진행/이슈, schedule=일정·약속"),
+      key:      z.string().describe("검색 키 (예: '용산', '양 대표님')"),
+      value:    z.string().describe("매핑 값 (예: '25-U09 용산전자상가...', '양희승 대표')"),
+      source:   z.string().optional().describe("출처 라벨 (기본 'mcp')"),
+    },
+    async (params) => {
+      const data = await callAppsScript({ token: TOKEN, action: "remember", ...params });
       return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
     }
   );
