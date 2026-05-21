@@ -4,9 +4,11 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 
-const APPS_SCRIPT_URL =
+const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL ||
   "https://script.google.com/macros/s/AKfycbxz2Am_ilDq_qv2N76Ca1QGC8s-NUd8LsTGILT4IwRim7ffsgRP_give7PCsuxpxU8P/exec";
-const TOKEN = "thehim2026";
+const TOKEN = process.env.TOKEN || "thehim2026";
+const MODE = APPS_SCRIPT_URL.includes("AKfycbzmZxOy") ? "PROD" : "DEV";
+console.log(`[himreport-mcp] MODE=${MODE} URL=${APPS_SCRIPT_URL.slice(0,80)}...`);
 
 async function callAppsScript(payload) {
   console.log("[callAppsScript] action:", payload.action, "email:", payload.email || "");
@@ -62,6 +64,26 @@ function buildServer() {
     },
     async (params) => {
       const data = await callAppsScript({ token: TOKEN, action: "remember", ...params });
+      return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+    }
+  );
+
+  server.tool(
+    "load_briefings",
+    "일일 업무보고 아카이브 검색 — 기간·키워드로 본인 등급에서 접근 가능한 보고서 가져옴. 응답에 `_too_many:true`면 30건 초과로 범위 좁힘 필요, `_too_large:true`면 본문 240KB 초과, `_upper_grade_exists:true`면 상위 등급에 추가 자료 있음 안내. 키워드 없으면 기간 전체. 30일 초과 + 키워드 없는 요청은 거의 거절됨.",
+    {
+      email:   z.string().describe("직원 이메일 (등급 확인용)"),
+      from:    z.string().describe("YYYY-MM-DD 시작일"),
+      to:      z.string().describe("YYYY-MM-DD 종료일 (from과 같거나 이후)"),
+      keyword: z.string().optional().describe("선택적 키워드 필터 (예: '25-U09', '협의체')"),
+    },
+    async ({ email, from, to, keyword }) => {
+      const data = await callAppsScript({
+        token: TOKEN,
+        action: "load_briefings",
+        email, from, to,
+        keyword: keyword || ""
+      });
       return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
     }
   );
