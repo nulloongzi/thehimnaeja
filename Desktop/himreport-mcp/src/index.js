@@ -5,7 +5,7 @@ import { z } from "zod";
 import { randomUUID } from "node:crypto";
 
 const APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbzx_XoLQe20itwW-Qu2NDEksk1nIfx8sniU0tFUsKG0aQUhNZBMzuT2TQ2D3ipi-ooU/exec";
+  "https://script.google.com/macros/s/AKfycbxz2Am_ilDq_qv2N76Ca1QGC8s-NUd8LsTGILT4IwRim7ffsgRP_give7PCsuxpxU8P/exec";
 const TOKEN = "thehim2026";
 
 async function callAppsScript(payload) {
