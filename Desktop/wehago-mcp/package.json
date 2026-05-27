@@ -1,0 +1,15 @@
+{
+  "name": "wehago-mcp",
+  "version": "1.0.0",
+  "description": "위하랑(Smart2CP) 그룹웨어 일정·메일 조회 MCP 서버",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "express": "^4.21.2",
+    "zod": "^3.23.8"
+  }
+}
