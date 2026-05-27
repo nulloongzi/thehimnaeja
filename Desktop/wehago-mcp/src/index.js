@@ -1,13 +1,31 @@
 import express from "express";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { ProxyAgent } from "undici";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 
 const BASE_URL = process.env.WEHAGO_BASE_URL || "https://gwapi.weharang.com:443";
 const API_KEY = process.env.WEHAGO_API_KEY || "";
 const DEFAULT_EMP_NO = process.env.WEHAGO_DEFAULT_EMP_NO || "";
-console.log(`[wehago-mcp] BASE_URL=${BASE_URL} apiKey=${API_KEY ? "set" : "MISSING"} defaultEmpNo=${DEFAULT_EMP_NO || "none"}`);
+
+// 위하랑은 등록된 고정 IP만 허용. Railway 무료는 송신 IP가 동적이라,
+// 고정 IP를 가진 VM의 포워드 프록시를 경유시켜 그 IP를 위하랑에 화이트리스트 등록한다.
+//   WEHAGO_HTTP_PROXY=http://user:pass@VM고정IP:8888
+const PROXY_URL = process.env.WEHAGO_HTTP_PROXY || "";
+const proxyDispatcher = PROXY_URL ? makeProxyDispatcher(PROXY_URL) : undefined;
+
+function makeProxyDispatcher(proxyUrl) {
+  const u = new URL(proxyUrl);
+  const opts = { uri: `${u.protocol}//${u.host}` };
+  if (u.username || u.password) {
+    const creds = `${decodeURIComponent(u.username)}:${decodeURIComponent(u.password)}`;
+    opts.token = `Basic ${Buffer.from(creds).toString("base64")}`;
+  }
+  return new ProxyAgent(opts);
+}
+
+console.log(`[wehago-mcp] BASE_URL=${BASE_URL} apiKey=${API_KEY ? "set" : "MISSING"} defaultEmpNo=${DEFAULT_EMP_NO || "none"} proxy=${PROXY_URL ? "set" : "none"}`);
 
 // 위하랑 인증 헤더. 발급 키가 'Bearer' 접두사를 요구하면 아래 한 줄만 교체.
 //   const authHeader = `Bearer ${API_KEY}`;
@@ -20,7 +38,7 @@ async function callWehago(method, path, query) {
   }
   console.log(`[callWehago] ${method} ${url.pathname}${url.search}`);
   try {
-    const res = await fetch(url, { method, headers: { Authorization: authHeader } });
+    const res = await fetch(url, { method, headers: { Authorization: authHeader }, dispatcher: proxyDispatcher });
     const text = await res.text();
     console.log(`[callWehago] HTTP ${res.status} len=${text.length}`);
     try {
