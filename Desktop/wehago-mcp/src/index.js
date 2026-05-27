@@ -188,6 +188,11 @@ app.use((_req, res, next) => {
 });
 app.options("*", (_req, res) => res.sendStatus(204));
 
+// 헬스체크 (Railway healthcheck + 브라우저 확인용)
+app.get("/", (_req, res) => {
+  res.json({ ok: true, service: "wehago-mcp", apiKey: API_KEY ? "set" : "missing" });
+});
+
 async function getOrCreateTransport(req) {
   const sid = req.headers["mcp-session-id"];
   if (sid && sessions.has(sid)) return sessions.get(sid);
