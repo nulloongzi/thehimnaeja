@@ -47,7 +47,8 @@ async function callWehago(method, path, query) {
       return { _httpStatus: res.status, _raw: text.slice(0, 500) };
     }
   } catch (err) {
-    console.error("[callWehago] ERROR:", err.message);
+    const c = err.cause;
+    console.error("[callWehago] ERROR:", err.message, "| cause:", c?.code || c?.message || c, "| inner:", c?.cause?.code || c?.cause?.message);
     throw err;
   }
 }
