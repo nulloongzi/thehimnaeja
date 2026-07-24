@@ -95,3 +95,30 @@ MCP 클라이언트(Claude 등)
 - `8522135` 고정 IP 확보용 아웃바운드 프록시 경유 옵션 추가
 - `5695593` callWehago 에러 로그에 err.cause 추가(진단)
 - `8d4a82d` 일정 폴더(aclfolder) 1일 1회 제한 대응 — 자동호출 제거·캐시·env 고정
+
+---
+
+## 11. 🚨 대체(Deprecation) 진행 상황 — 2026-07-24 갱신
+
+변지민 사원이 그룹웨어팀 컨택으로 만든 통합본 `wehago-schedule.js`(**일정 6종 + 메일 3종** 도구, 2026-07-24 위하랑 API 라이브 검증 완료)의 완성도가 이 독립 서버보다 높아, **himreport-mcp에 드롭인 통합하여 이 wehago-mcp 서비스를 대체하기로 결정**. 우리가 세운 프록시 인프라(`34.64.63.69` GCP VM tinyproxy)는 **공유 자산으로 계속 유지** — 통합본도 동일 프록시를 재사용.
+
+### 완료된 것 (2026-07-24)
+- `the-him` 프로젝트 → `himreport-mcp-prod` 서비스에 WEHAGO_* env 5개 이관 (`--skip-deploys`, 재시작 없음):
+  - `WEHAGO_API_KEY`, `WEHAGO_HTTP_PROXY` (이 서비스에서 복사)
+  - `WEHAGO_PUBLIC_EMP_NO=0021`, `WEHAGO_REGISTER_EMP_NO=0021` (기본 계정 = 더힘)
+  - `WEHAGO_SCHEDULE_FOLDER_IDS=20147,50079,20145,20162,20156,20159,52179,2` (2026-07-24 실측 folder IDs: 도시계획실·기반시설실·회사일정·경영지원실·공간기획실·PCM·휴가일정·내 일정)
+
+### 남은 작업 — himreport-mcp 소스 레포에서 필요 (이 세션의 GitHub 스코프 밖)
+1. `wehago-schedule.js` 드롭인 파일을 himreport-mcp `src/`에 복사
+2. 진입점에 두 줄 추가:
+   ```js
+   import { registerWehagoTools } from "./wehago-schedule.js";
+   registerWehagoTools(server);
+   ```
+3. `undici` 의존성 확인 — 없으면 `npm i undici`
+4. push → himreport-mcp-prod 자동 재배포 → 위하랑 도구 9종(`wehago_list_schedule`·`view_schedule`·`add_schedule`·`modify_schedule`·`delete_schedule`·`schedule_folders`·`list_mail`·`view_mail`·`send_mail`) 노출 확인
+
+### 최종 정리 (통합 검증 완료 후)
+- 이 `wehago-mcp` 서비스는 사용 중단 (Railway에서 Stop 또는 Delete)
+- `thehimenc-git/wehago-mcp` 레포는 아카이브 (README에 "himreport-mcp로 통합됨" 명시)
+- **프록시 인프라(GCP VM `34.64.63.69` + tinyproxy)는 절대 폐기 금지** — himreport가 계속 씀
