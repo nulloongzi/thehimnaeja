@@ -1,7 +1,11 @@
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    if (data.token !== 'thehim2026') {
+    var expectedToken = PropertiesService.getScriptProperties().getProperty('WEBHOOK_TOKEN');
+    if (!expectedToken) {
+      return jsonRes({ok: false, message: '인증 설정 오류: WEBHOOK_TOKEN 미설정'});
+    }
+    if (data.token !== expectedToken) {
       return jsonRes({ok: false, message: '인증 실패'});
     }
 

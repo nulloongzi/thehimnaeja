@@ -6,7 +6,11 @@ import { randomUUID } from "node:crypto";
 
 const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL ||
   "https://script.google.com/macros/s/AKfycbxz2Am_ilDq_qv2N76Ca1QGC8s-NUd8LsTGILT4IwRim7ffsgRP_give7PCsuxpxU8P/exec";
-const TOKEN = process.env.TOKEN || "thehim2026";
+const TOKEN = process.env.TOKEN;
+if (!TOKEN) {
+  console.error("[himreport-mcp] TOKEN 환경변수가 설정되지 않았습니다. TOKEN 환경변수를 설정한 뒤 다시 실행하세요.");
+  process.exit(1);
+}
 const MODE = APPS_SCRIPT_URL.includes("AKfycbzmZxOy") ? "PROD" : "DEV";
 console.log(`[himreport-mcp] MODE=${MODE} URL=${APPS_SCRIPT_URL.slice(0,80)}...`);
 
