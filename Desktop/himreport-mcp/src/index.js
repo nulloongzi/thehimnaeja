@@ -4,9 +4,13 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 
-const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL ||
-  "https://script.google.com/macros/s/AKfycbxz2Am_ilDq_qv2N76Ca1QGC8s-NUd8LsTGILT4IwRim7ffsgRP_give7PCsuxpxU8P/exec";
-const TOKEN = process.env.TOKEN || "thehim2026";
+// 접속 주소와 토큰은 코드에 기본값을 두지 않고 환경변수에서만 읽는다.
+const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL;
+const TOKEN = process.env.TOKEN;
+if (!APPS_SCRIPT_URL || !TOKEN) {
+  console.error("[himreport-mcp] APPS_SCRIPT_URL 과 TOKEN 환경변수를 설정해야 합니다.");
+  process.exit(1);
+}
 const MODE = APPS_SCRIPT_URL.includes("AKfycbzmZxOy") ? "PROD" : "DEV";
 console.log(`[himreport-mcp] MODE=${MODE} URL=${APPS_SCRIPT_URL.slice(0,80)}...`);
 

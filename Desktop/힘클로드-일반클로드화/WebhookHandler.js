@@ -1,7 +1,10 @@
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
-    if (data.token !== 'thehim2026') {
+    // 웹훅 토큰은 코드에 두지 않고 스크립트 속성 WEBHOOK_TOKEN 에서 읽는다.
+    // 속성이 비어 있으면 모든 요청을 거절한다(fail closed).
+    var expectedToken = PropertiesService.getScriptProperties().getProperty('WEBHOOK_TOKEN');
+    if (!expectedToken || data.token !== expectedToken) {
       return jsonRes({ok: false, message: '인증 실패'});
     }
 
